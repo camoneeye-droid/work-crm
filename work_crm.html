@@ -1,0 +1,3225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work CRM — Workforce Operations, Attendance &amp; Leave Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #f7f8fa;
+      --bg-sidebar: #fcfcfd;
+      --surface: #ffffff;
+      --surface-hover: #f9fafb;
+      --surface-subtle: #f2f4f7;
+      --border: #e4e7ec;
+      --border-subtle: #eaecf0;
+      --border-strong: #d0d5dd;
+
+      --text-primary: #101828;
+      --text-secondary: #344054;
+      --text-muted: #667085;
+      --text-faint: #98a2b3;
+
+      --brand-obsidian: #111827;
+      --brand-obsidian-hover: #1f2937;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+
+      --emerald-bg: #ecfdf3;
+      --emerald-text: #027a48;
+      --emerald-border: #abefc6;
+      --emerald-dot: #12b76a;
+
+      --amber-bg: #fffaeb;
+      --amber-text: #b54708;
+      --amber-border: #fedf89;
+      --amber-dot: #f79009;
+
+      --rose-bg: #fef3f2;
+      --rose-text: #b42318;
+      --rose-border: #fecdca;
+      --rose-dot: #f04438;
+
+      --indigo-bg: #eef4ff;
+      --indigo-text: #3538cd;
+      --indigo-border: #c7d7fe;
+      --indigo-dot: #6172f3;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+
+      --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-lg: 0 12px 32px -4px rgba(16, 24, 40, 0.12), 0 4px 12px -2px rgba(16, 24, 40, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 256px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      padding: 20px 18px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .brand-year {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .nav-section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-faint);
+      padding: 16px 18px 6px;
+    }
+
+    .nav-list {
+      padding: 4px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8.5px 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      transition: color 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-btn:hover svg {
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-color: var(--border);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .nav-btn.active svg {
+      color: var(--accent);
+    }
+
+    .nav-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-btn.active .nav-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .sidebar-footer {
+      margin: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .save-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--emerald-dot);
+      box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.16);
+      flex-shrink: 0;
+    }
+
+    .sidebar-sub-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      padding-left: 14px;
+    }
+
+    /* Main Wrap & Sticky Topbar */
+    .main-wrap {
+      flex: 1;
+      margin-left: 256px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .topbar-left p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Mobile Nav */
+    .mobile-nav {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      overflow-x: auto;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .mobile-nav .nav-btn {
+      width: auto;
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7.5px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+      border-color: #98a2b3;
+    }
+    .btn:active { transform: translateY(0.5px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--brand-obsidian);
+      border-color: var(--brand-obsidian);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .btn-primary:hover {
+      background: var(--brand-obsidian-hover);
+      border-color: var(--brand-obsidian-hover);
+      color: #ffffff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-danger {
+      color: var(--rose-text);
+      border-color: var(--rose-border);
+      background: var(--rose-bg);
+      box-shadow: none;
+    }
+    .btn-danger:hover { background: #fee4e2; border-color: #fda29b; }
+
+    select, input[type="text"], input[type="date"], input[type="number"], input[type="time"] {
+      font-family: inherit;
+      padding: 7.5px 11px;
+      font-size: 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-primary);
+      outline: none;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    select:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Main Content Container */
+    .content {
+      padding: 24px 28px 56px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Executive Quick-Ingest Dock */
+    .ingest-dock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ingest-dock.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .ingest-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .ingest-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ingest-icon svg { width: 18px; height: 18px; }
+    .ingest-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .ingest-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .ingest-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .target-pill-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 3px 4px 3px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .target-pill-box label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .target-pill-box select {
+      border: none;
+      background: var(--surface);
+      padding: 5px 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: none;
+    }
+
+    /* Fullscreen Drag Overlay */
+    .drag-overlay {
+      display: none;
+      position: fixed;
+      inset: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border: 2px dashed var(--accent);
+      border-radius: 16px;
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .drag-overlay.visible { display: flex; }
+    .drag-overlay-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drag-overlay h3 { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .drag-overlay p { font-size: 13px; color: var(--text-muted); }
+
+    /* Floating Executive Toast */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 22px;
+      right: 24px;
+      max-width: 440px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 80;
+      border: 1px solid var(--emerald-border);
+      background: #ffffff;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--emerald-dot);
+    }
+    .toast.error {
+      border-color: var(--rose-border);
+      border-left: 4px solid var(--rose-dot);
+      color: var(--rose-text);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .kpi-icon-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-icon-badge svg { width: 14px; height: 14px; }
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 10px;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-header h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+    .card-body { padding: 20px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    /* Executive Bar Chart */
+    .chart-shell {
+      position: relative;
+      padding-top: 10px;
+    }
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 196px;
+      padding: 24px 4px 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .bar-col {
+      flex: 1;
+      min-width: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+    .bar-val {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      transition: color 0.14s ease;
+    }
+    .bar-col:hover .bar-val { color: var(--text-primary); }
+    .bar-fill {
+      width: 100%;
+      max-width: 30px;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      border-radius: 5px 5px 0 0;
+      min-height: 3px;
+      transition: height 0.25s ease, opacity 0.14s ease;
+    }
+    .bar-fill.empty {
+      background: var(--border);
+      opacity: 0.6;
+    }
+    .bar-col:hover .bar-fill:not(.empty) {
+      background: var(--brand-obsidian);
+    }
+    .chart-labels {
+      display: flex;
+      gap: 10px;
+      padding: 8px 4px 0;
+    }
+    .bar-lbl {
+      flex: 1;
+      min-width: 40px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-hover);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10.5px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+    td strong { color: var(--text-primary); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background 0.12s ease; }
+    tbody tr:hover td { background: var(--surface-hover); }
+
+    /* Status Badges with Indicator Dots */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 8.5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .pill::before {
+      content: "";
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.85;
+    }
+    .pill-done, .pill-present, .pill-pl {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+    }
+    .pill-cl, .pill-info {
+      background: var(--indigo-bg);
+      color: var(--indigo-text);
+      border-color: var(--indigo-border);
+    }
+    .pill-warn, .pill-leave, .pill-delayed, .pill-working, .pill-sl {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+    .pill-danger, .pill-notdone, .pill-high, .pill-lwp {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      border-color: var(--rose-border);
+    }
+    .pill-neutral {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+    .pill-neutral::before { display: none; }
+
+    /* Quota Mini Meter */
+    .quota-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 112px;
+    }
+    .quota-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .quota-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .quota-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Employee Cards */
+    .emp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+    .emp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .emp-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .emp-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .emp-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--brand-obsidian);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .emp-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 8px;
+      border-radius: 9px;
+      text-align: center;
+    }
+    .emp-metrics span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .emp-metrics strong {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .field-group input, .field-group select { width: 100%; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 18px;
+      background: var(--surface-hover);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--surface-hover);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state h4 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    /* Progress Bar */
+    .prog-track {
+      width: 80px;
+      height: 5px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 7px;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--emerald-dot);
+      border-radius: 999px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 15px; }
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-hover);
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    @media (max-width: 960px) {
+      .sidebar { display: none; }
+      .main-wrap { margin-left: 0; }
+      .mobile-nav { display: flex; }
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+      .content { padding: 16px 14px 44px; }
+      .topbar { padding: 12px 14px; }
+      .toast { left: 14px; right: 14px; bottom: 14px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-window Drag Overlay -->
+  <div class="drag-overlay" id="drag-overlay">
+    <div class="drag-overlay-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </div>
+    <h3>Drop Excel Timesheets to Import</h3>
+    <p>Supports single or multiple .xlsm and .xlsx files</p>
+  </div>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-lockup">
+          <div class="brand-mark">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">Work CRM</div>
+            <div class="brand-sub">Operations &amp; HR Suite</div>
+          </div>
+        </div>
+        <span class="brand-year">2026</span>
+      </div>
+
+      <div class="nav-section-label">Workspace</div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Overview</span>
+          </span>
+          <span class="nav-count" id="nav-count-audits">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="leaves">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Leaves &amp; Salary</span>
+          </span>
+          <span class="nav-count" id="nav-count-leaves">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="staff">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Staff Directory</span>
+          </span>
+          <span class="nav-count" id="nav-count-staff">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="tasks">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Daily Work Log</span>
+          </span>
+          <span class="nav-count" id="nav-count-tasks">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="ads">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Product Ads Check</span>
+          </span>
+          <span class="nav-count" id="nav-count-ads">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="exports">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Reports &amp; Backup</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="save-status">
+          <span class="pulse-dot"></span>
+          <span>Auto-Saved Locally</span>
+        </div>
+        <div class="sidebar-sub-note" id="sidebar-sync-status">Ready for Excel drop</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">Overview</h1>
+          <p id="page-subtitle">Attendance, leave balances, daily work checklists, and sheet checks in one place</p>
+        </div>
+        <div class="topbar-actions">
+          <select id="global-emp-filter" title="Filter by Employee">
+            <option value="ALL">All Staff Members</option>
+          </select>
+          <select id="global-month-filter" title="Filter by Month">
+            <option value="ALL">All Months (2026)</option>
+          </select>
+          <button class="btn" onclick="openNewEmployeeModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Staff</span>
+          </button>
+          <button class="btn btn-primary" onclick="document.getElementById('excel-file-input').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Import Excel</span>
+          </button>
+          <input type="file" id="excel-file-input" accept=".xlsm,.xlsx,.xls" multiple style="display:none" />
+        </div>
+      </header>
+
+      <!-- Mobile Tab Bar -->
+      <div class="mobile-nav">
+        <button class="nav-btn active" data-view="dashboard">Overview</button>
+        <button class="nav-btn" data-view="leaves">Leaves &amp; Salary</button>
+        <button class="nav-btn" data-view="staff">Staff</button>
+        <button class="nav-btn" data-view="tasks">Daily Work</button>
+        <button class="nav-btn" data-view="ads">Product Ads</button>
+        <button class="nav-btn" data-view="exports">Reports</button>
+      </div>
+
+      <main class="content">
+        <div id="toast-box" class="toast"></div>
+
+        <!-- Executive Quick-Ingest Dock -->
+        <div class="ingest-dock" id="dropzone">
+          <div class="ingest-left">
+            <div class="ingest-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            </div>
+            <div>
+              <div class="ingest-title">Drag &amp; drop employee Excel timesheets anywhere (.xlsm / .xlsx)</div>
+              <div class="ingest-desc">Matches employee profiles automatically from the workbook, or choose a specific employee before dropping.</div>
+            </div>
+          </div>
+          <div class="ingest-controls">
+            <div class="target-pill-box">
+              <label for="upload-target-emp">Assign to</label>
+              <select id="upload-target-emp">
+                <option value="AUTO">Auto-Detect from Sheet</option>
+              </select>
+            </div>
+            <button class="btn btn-sm" onclick="document.getElementById('excel-file-input').click()">Browse Files</button>
+            <button class="btn btn-sm" onclick="document.getElementById('folder-file-input').click()">Browse Folder</button>
+            <input type="file" id="folder-file-input" webkitdirectory directory multiple style="display:none" />
+          </div>
+        </div>
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Active Staff</span>
+                <span class="kpi-icon-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value num" id="kpi-staff">0</div>
+              <div class="kpi-sub" id="kpi-staff-sub">Drop Excel files above to start</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Present Workdays</span>
+                <span class="kpi-icon-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value num" id="kpi-days">0</div>
+              <div class="kpi-sub" id="kpi-leaves-sub">0 total leave days</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Verified Net Hours</span>
+                <span class="kpi-icon-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value num" id="kpi-hours">0.00</div>
+              <div class="kpi-sub" id="kpi-hours-sub">Avg 0.00 hrs / active day</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Daily Task Completion</span>
+                <span class="kpi-icon-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value num" id="kpi-sop">0%</div>
+              <div class="kpi-sub" id="kpi-sop-sub">0 / 0 tasks done</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Sheet Checks &amp; Alerts</span>
+                <span class="kpi-icon-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value num" id="kpi-audits">0</div>
+              <div class="kpi-sub" id="kpi-audits-sub">Total errors, late logins &amp; missed tasks</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Monthly Working Hours (2026)</h3>
+                <span class="pill pill-neutral">Verified from In, Out &amp; Break</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-shell">
+                  <div class="chart-bars" id="monthly-chart"></div>
+                  <div class="chart-labels" id="monthly-chart-labels"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Team Attendance, Leaves &amp; Tasks</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Days</th>
+                      <th>Net Hrs</th>
+                      <th>Paid Leaves Left</th>
+                      <th>Tasks %</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="team-summary-tbody">
+                    <tr><td colspan="6" class="empty-state">No employee sheets added yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Automatic Sheet Checks &amp; Alerts</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="audit-type-filter">
+                  <option value="ALL">All Alerts</option>
+                  <option value="BROKEN_SUM_FORMULA">Wrong Excel Total Formulas</option>
+                  <option value="LATE_LOGIN">Late Logins</option>
+                  <option value="TASK_EXCEPTION">Not Done / Delayed Tasks</option>
+                  <option value="MISSING_PUNCH">Missing In/Out Time</option>
+                  <option value="DATE_HEADER_ANOMALY">Wrong Date Headers</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Priority</th>
+                    <th>Employee</th>
+                    <th>Month / Date</th>
+                    <th>Issue Type</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody">
+                  <tr><td colspan="5" class="empty-state">Drop an Excel sheet above to check hours, formulas, and tasks automatically.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: LEAVES & SALARY LEDGER -->
+        <section id="view-leaves" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Record Leave Entry (Sick / Casual / Paid / Unpaid)</h3>
+              <span class="pill pill-info">Updates remaining leave balance automatically without double-counting</span>
+            </div>
+            <div class="card-body">
+              <form id="manual-leave-form" class="form-grid" onsubmit="handleAddManualLeave(event)">
+                <div class="field-group">
+                  <label for="ml-emp">Employee *</label>
+                  <select id="ml-emp" required></select>
+                </div>
+                <div class="field-group">
+                  <label for="ml-type">Leave Type *</label>
+                  <select id="ml-type" required>
+                    <option value="CL">Casual Leave (CL)</option>
+                    <option value="SL">Sick Leave (SL)</option>
+                    <option value="PL">Paid Leave (PL)</option>
+                    <option value="LWP">Unpaid Leave (LWP)</option>
+                    <option value="HOLIDAY">Public Holiday</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="ml-from">From Date *</label>
+                  <input type="date" id="ml-from" required />
+                </div>
+                <div class="field-group">
+                  <label for="ml-to">To Date *</label>
+                  <input type="date" id="ml-to" required />
+                </div>
+                <div class="field-group">
+                  <label for="ml-unit">Day Type</label>
+                  <select id="ml-unit">
+                    <option value="1">Full Day (1.0)</option>
+                    <option value="0.5">Half Day (0.5)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="ml-reason">Reason / Note</label>
+                  <input type="text" id="ml-reason" placeholder="e.g., Fever, Personal work..." />
+                </div>
+                <div class="field-group">
+                  <button type="submit" class="btn btn-primary" style="width:100%;">+ Save Leave</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Remaining Leave Balance &amp; Salary Summary (2026)</h3>
+              <span style="font-size:12px; color:var(--text-muted);">Click <strong>Edit Quotas / Salary</strong> to customize CL, SL, PL limits, shift timings, or salary rate</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee &amp; Role</th>
+                    <th>Casual (CL)<br><span style="font-weight:400; font-size:10px; text-transform:none;">Used / Quota &rarr; Left</span></th>
+                    <th>Sick (SL)<br><span style="font-weight:400; font-size:10px; text-transform:none;">Used / Quota &rarr; Left</span></th>
+                    <th>Paid (PL)<br><span style="font-weight:400; font-size:10px; text-transform:none;">Used / Quota &rarr; Left</span></th>
+                    <th>Total Paid<br>Leaves Left</th>
+                    <th>Unlabelled<br>Excel Leaves</th>
+                    <th>Unpaid /<br>Holidays</th>
+                    <th>Est. Salary<br>(Selected Period)</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="leave-balance-tbody">
+                  <tr><td colspan="9" class="empty-state">Add a staff member or drop an Excel file to see leave balances.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Leave Register (Admin Entries &amp; From Excel)</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="leave-log-type-filter">
+                  <option value="ALL">All Leave Types</option>
+                  <option value="CL">Casual Leave (CL)</option>
+                  <option value="SL">Sick Leave (SL)</option>
+                  <option value="PL">Paid Leave (PL)</option>
+                  <option value="UNCLASSIFIED">Unlabelled Excel Leave</option>
+                  <option value="LWP">Unpaid Leave (LWP)</option>
+                  <option value="HOLIDAY">Public Holiday</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>Source</th>
+                    <th>Leave Type</th>
+                    <th>Days</th>
+                    <th>Reason / Excel Note</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="leave-register-tbody">
+                  <tr><td colspan="7" class="empty-state">No leaves recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: STAFF DIRECTORY & PROFILE -->
+        <section id="view-staff" class="view-section">
+          <div id="staff-directory-panel">
+            <div class="emp-grid" id="emp-cards-grid"></div>
+          </div>
+
+          <div id="staff-profile-panel" style="display:none;">
+            <div style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <button class="btn" onclick="closeEmployeeProfile()">&larr; Back to Staff Directory</button>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div id="profile-header-meta" style="font-size:13px; color:var(--text-secondary);"></div>
+                <button class="btn btn-sm btn-primary" id="profile-edit-hr-btn">Edit Quotas &amp; Salary</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="profile-kpis"></div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 id="profile-att-title">Daily Attendance &amp; Hours Log</h3>
+                <select id="profile-status-filter">
+                  <option value="ALL">All Days</option>
+                  <option value="PRESENT">Present</option>
+                  <option value="LEAVE">Leave / Holiday</option>
+                  <option value="OFF / UNLOGGED">Off / Not Filled</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>In Time</th>
+                      <th>Out Time</th>
+                      <th>Break (m)</th>
+                      <th>Verified Hrs</th>
+                      <th>Sheet Hrs</th>
+                      <th>Remarks / Leave Type</th>
+                    </tr>
+                  </thead>
+                  <tbody id="profile-att-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: DAILY WORK LOG -->
+        <section id="view-tasks" class="view-section">
+          <div class="card">
+            <div class="filter-bar">
+              <input type="text" id="task-search" placeholder="Search task or comment..." style="min-width:220px; flex:1;" />
+              <select id="task-section-filter">
+                <option value="ALL">All Tasks (Daily + Weekly)</option>
+                <option value="CORE_DAILY">Daily Checklist</option>
+                <option value="SCHEDULED_WORK">Day-Specific Work</option>
+              </select>
+              <select id="task-status-filter">
+                <option value="ALL">All Statuses</option>
+                <option value="DONE">DONE</option>
+                <option value="NOT DONE">NOT DONE</option>
+                <option value="DELAYED">DELAYED</option>
+                <option value="WORKING ON">WORKING ON</option>
+                <option value="NONE">NONE</option>
+                <option value="LEAVE">LEAVE</option>
+              </select>
+              <input type="date" id="task-date-filter" />
+              <button class="btn btn-sm" onclick="resetTaskFilters()">Reset</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>Category</th>
+                    <th>Task Name</th>
+                    <th>Target Time</th>
+                    <th>Status</th>
+                    <th>Comments</th>
+                  </tr>
+                </thead>
+                <tbody id="tasks-tbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="tasks-page-info">Showing 0–0 of 0</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" id="tasks-prev-btn" onclick="changeTaskPage(-1)">Previous</button>
+                <button class="btn btn-sm" id="tasks-next-btn" onclick="changeTaskPage(1)">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: PRODUCT ADS CHECK -->
+        <section id="view-ads" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Product &amp; Ads Check Tracker</h3>
+              <input type="text" id="ads-search" placeholder="Filter product name..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product / Campaign</th>
+                    <th>Total Entries</th>
+                    <th>Done</th>
+                    <th>None / No Camp</th>
+                    <th>Delayed / Not Done</th>
+                    <th>Completion</th>
+                    <th>Last Checked</th>
+                    <th>Checked By</th>
+                  </tr>
+                </thead>
+                <tbody id="ads-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: REPORTS & BACKUP -->
+        <section id="view-exports" class="view-section">
+          <div class="grid-equal">
+            <div class="card">
+              <div class="card-header">
+                <h3>Download Excel / CSV Reports</h3>
+              </div>
+              <div class="card-body" style="display:flex; flex-direction:column; gap:11px;">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:2px;">Download combined reports across all staff members to open directly in Excel.</p>
+                <button class="btn btn-primary" onclick="exportCSV('payroll')">Download Leave Balance &amp; Salary Report (.csv)</button>
+                <button class="btn" onclick="exportCSV('attendance')">Download Full Attendance Report (.csv)</button>
+                <button class="btn" onclick="exportCSV('tasks')">Download Daily Work Checklist Report (.csv)</button>
+                <button class="btn" onclick="exportCSV('ads')">Download Product Ads Check Report (.csv)</button>
+                <button class="btn" onclick="exportCSV('audits')">Download Sheet Alerts &amp; Errors Report (.csv)</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Backup &amp; Transfer Data</h3>
+              </div>
+              <div class="card-body" style="display:flex; flex-direction:column; gap:11px;">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:2px;">
+                  Your data is saved automatically on this computer every time you drop an Excel sheet or add a leave. Save a backup file if you ever want to move your records to another PC.
+                </p>
+                <button class="btn btn-primary" onclick="exportBackupFile()">Save Backup File to Computer</button>
+                <button class="btn" onclick="document.getElementById('backup-restore-input').click()">Load Backup File</button>
+                <input type="file" id="backup-restore-input" accept=".json" style="display:none" />
+                <hr style="border:none; border-top:1px solid var(--border-subtle); margin:4px 0;" />
+                <button class="btn btn-danger" onclick="clearAllCRMData()">Reset / Clear All Data</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT EMPLOYEE QUOTAS & SALARY SETTINGS -->
+  <div class="modal-backdrop" id="hr-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="hr-modal-title">Employee Leave Quotas &amp; Salary Settings</h3>
+        <button class="btn btn-sm" onclick="closeHRModal()">&times;</button>
+      </div>
+      <form id="hr-settings-form" onsubmit="saveHRSettings(event)">
+        <div class="modal-body">
+          <input type="hidden" id="hr-emp-id" />
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="hr-name">Full Name *</label>
+              <input type="text" id="hr-name" required placeholder="e.g., Shivamkumar Nayi" />
+            </div>
+            <div class="field-group">
+              <label for="hr-phone">Phone Number</label>
+              <input type="text" id="hr-phone" placeholder="e.g., 9601759585" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="hr-designation">Role / Designation</label>
+              <input type="text" id="hr-designation" placeholder="e.g., Operations Executive" />
+            </div>
+            <div class="field-group">
+              <label for="hr-company">Department / Company</label>
+              <input type="text" id="hr-company" placeholder="e.g., Operations" />
+            </div>
+          </div>
+
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-top:2px;">Yearly Leave Quotas (Days)</div>
+          <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="field-group">
+              <label for="hr-cl">Casual Leave (CL)</label>
+              <input type="number" step="0.5" min="0" id="hr-cl" value="7" required />
+            </div>
+            <div class="field-group">
+              <label for="hr-sl">Sick Leave (SL)</label>
+              <input type="number" step="0.5" min="0" id="hr-sl" value="7" required />
+            </div>
+            <div class="field-group">
+              <label for="hr-pl">Paid Leave (PL)</label>
+              <input type="number" step="0.5" min="0" id="hr-pl" value="15" required />
+            </div>
+          </div>
+
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-top:2px;">Shift Timing &amp; Salary Setup</div>
+          <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="field-group">
+              <label for="hr-shift-start">Shift Start</label>
+              <input type="time" id="hr-shift-start" value="10:30" />
+            </div>
+            <div class="field-group">
+              <label for="hr-shift-end">Shift End</label>
+              <input type="time" id="hr-shift-end" value="19:30" />
+            </div>
+            <div class="field-group">
+              <label for="hr-grace">Late Grace (mins)</label>
+              <input type="number" min="0" max="120" id="hr-grace" value="15" />
+            </div>
+          </div>
+          <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="field-group">
+              <label for="hr-pay-type">Salary Type</label>
+              <select id="hr-pay-type">
+                <option value="MONTHLY">Monthly Fixed (&#8377;)</option>
+                <option value="HOURLY">Hourly Rate (&#8377;/hr)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="hr-pay-rate">Amount (&#8377;)</label>
+              <input type="number" min="0" step="1" id="hr-pay-rate" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="hr-work-days">Working Days / Month</label>
+              <input type="number" min="1" max="31" id="hr-work-days" value="26" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeHRModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. AUTOMATIC BROWSER STORAGE (INDEXEDDB)
+    // ==========================================
+    const DB_NAME = 'WorkCRM_LocalDatabase';
+    const LEGACY_DB_NAME = 'PhoenixWorkCRM_LocalDB';
+    const DB_VERSION = 1;
+    const EMP_STORE = 'employees_store';
+
+    let crmRecords = {};
+    let selectedProfileEmpId = null;
+    let taskPage = 1;
+    const TASK_PAGE_SIZE = 50;
+
+    function defaultHRConfig() {
+      return {
+        designation: 'Operations Executive',
+        clQuota: 7,
+        slQuota: 7,
+        plQuota: 15,
+        shiftStart: '10:30',
+        shiftEnd: '19:30',
+        graceMins: 15,
+        payType: 'MONTHLY',
+        payRate: 0,
+        stdDaysPerMonth: 26
+      };
+    }
+
+    function openNamedDB(dbName) {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(dbName, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(EMP_STORE)) {
+            db.createObjectStore(EMP_STORE, { keyPath: 'employee.id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveEmployeeRecord(record) {
+      if (!record.hrConfig) record.hrConfig = defaultHRConfig();
+      if (!record.manualLeaves) record.manualLeaves = [];
+      if (!record.linkedFiles) record.linkedFiles = [];
+      if (!record.attendance) record.attendance = [];
+      if (!record.tasks) record.tasks = [];
+      if (!record.rawAudits) record.rawAudits = [];
+      crmRecords[record.employee.id] = record;
+      try {
+        const db = await openNamedDB(DB_NAME);
+        const tx = db.transaction(EMP_STORE, 'readwrite');
+        tx.objectStore(EMP_STORE).put(record);
+      } catch (err) {
+        console.warn('Storage save fallback:', err);
+      }
+    }
+
+    async function loadAllRecords() {
+      if (navigator.storage && navigator.storage.persist) {
+        try { navigator.storage.persist(); } catch (e) {}
+      }
+      try {
+        const db = await openNamedDB(DB_NAME);
+        const list = await new Promise((resolve) => {
+          const tx = db.transaction(EMP_STORE, 'readonly');
+          const req = tx.objectStore(EMP_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+
+        crmRecords = {};
+        list.forEach(item => {
+          if (!item.hrConfig) item.hrConfig = defaultHRConfig();
+          if (!item.manualLeaves) item.manualLeaves = [];
+          if (!item.linkedFiles) item.linkedFiles = [];
+          crmRecords[item.employee.id] = item;
+        });
+
+        // Seamless migration if data existed in previous version DB
+        if (Object.keys(crmRecords).length === 0) {
+          try {
+            const oldDb = await openNamedDB(LEGACY_DB_NAME);
+            const oldList = await new Promise((resolve) => {
+              const tx = oldDb.transaction(EMP_STORE, 'readonly');
+              const req = tx.objectStore(EMP_STORE).getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => resolve([]);
+            });
+            for (const item of oldList) {
+              if (item && item.employee && item.employee.id) {
+                await saveEmployeeRecord(item);
+              }
+            }
+          } catch (e) {}
+        }
+      } catch (err) {
+        console.warn('Storage load error:', err);
+      }
+    }
+
+    async function clearAllCRMData() {
+      if (!confirm('Clear all saved employee sheets, leave entries, and settings from this computer?')) return;
+      crmRecords = {};
+      selectedProfileEmpId = null;
+      try {
+        const db = await openNamedDB(DB_NAME);
+        const tx = db.transaction(EMP_STORE, 'readwrite');
+        tx.objectStore(EMP_STORE).clear();
+      } catch (e) {}
+      showToast('All data cleared.');
+      refreshUI();
+    }
+
+    // ==========================================
+    // 2. TIMEZONE-SAFE EXCEL PARSER (SHEETJS)
+    // ==========================================
+    function excelSerialToDateStr(v) {
+      if (typeof v === 'number' && v > 20000 && v < 90000) {
+        const d = XLSX.SSF.parse_date_code(v);
+        if (d && d.y && d.m && d.d) {
+          return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
+        }
+      }
+      if (typeof v === 'string') {
+        const s = v.trim();
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+      }
+      return null;
+    }
+
+    function excelValToMinutes(v) {
+      if (typeof v === 'number' && v >= 0 && v < 1.5) {
+        const frac = v % 1;
+        return Math.round(frac * 86400) / 60;
+      }
+      if (typeof v === 'string') {
+        const m = v.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+        if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      }
+      return null;
+    }
+
+    function formatMinutesToHHMM(mins) {
+      if (mins === null || isNaN(mins)) return '-';
+      const total = Math.round(mins);
+      const h = Math.floor(total / 60) % 24;
+      const m = total % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function cellAt(ws, r1, c1) {
+      const addr = XLSX.utils.encode_cell({ r: r1 - 1, c: c1 - 1 });
+      return ws[addr] || null;
+    }
+
+    function valAt(ws, r1, c1) {
+      const c = cellAt(ws, r1, c1);
+      return c ? c.v : null;
+    }
+
+    function inferExcelLeaveCategory(remark) {
+      const u = String(remark || '').toUpperCase();
+      if (u.includes('SICK') || u.includes('MEDICAL') || u.includes('HOSPITAL')) return 'SL';
+      if (u.includes('CASUAL')) return 'CL';
+      if (u.includes('PAID') || u.includes('EARNED') || u.includes('PRIVILEGE')) return 'PL';
+      if (u.includes('DIWALI') || u.includes('DASHERRA') || u.includes('HOLIDAY') || u.includes('UTTARAYAN') || u.includes('HOLI')) return 'HOLIDAY';
+      return 'UNCLASSIFIED';
+    }
+
+    function resolveTargetEmployee(sheetName, sheetPhone, filename, forcedTargetId) {
+      if (forcedTargetId && forcedTargetId !== 'AUTO' && crmRecords[forcedTargetId]) {
+        return { existing: crmRecords[forcedTargetId], method: 'Assigned by Admin' };
+      }
+
+      const normFile = filename.trim().toLowerCase();
+      for (const rec of Object.values(crmRecords)) {
+        if ((rec.linkedFiles || []).some(f => f.toLowerCase() === normFile)) {
+          return { existing: rec, method: 'Matched by file name' };
+        }
+      }
+
+      if (sheetPhone && sheetPhone.length >= 8) {
+        for (const rec of Object.values(crmRecords)) {
+          if (rec.employee.phone && rec.employee.phone.replace(/\D/g, '').endsWith(sheetPhone.replace(/\D/g, '').slice(-10))) {
+            return { existing: rec, method: 'Matched by phone' };
+          }
+        }
+      }
+
+      const cleanName = sheetName || filename.replace(/\.(xlsm|xlsx|xls)$/i, '').trim();
+      const candidateId = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'emp_unknown';
+      if (crmRecords[candidateId]) {
+        return { existing: crmRecords[candidateId], method: 'Matched by name' };
+      }
+
+      return {
+        existing: null,
+        newId: candidateId,
+        newName: cleanName,
+        method: 'Auto-detected'
+      };
+    }
+
+    function parseWorkbookBuffer(arrayBuffer, filename, forcedTargetId = 'AUTO') {
+      const wb = XLSX.read(arrayBuffer, { type: 'array', cellDates: false, cellFormula: true });
+      const ttlName = wb.SheetNames.find(n => n.trim().toLowerCase() === 'time tracking log');
+      if (!ttlName) {
+        throw new Error(`"${filename}" does not have a "Time Tracking Log" tab.`);
+      }
+
+      const wsTtl = wb.Sheets[ttlName];
+      const rangeTtl = XLSX.utils.decode_range(wsTtl['!ref'] || 'A1:I400');
+
+      const sheetName = String(valAt(wsTtl, 5, 2) || '').trim();
+      const company = String(valAt(wsTtl, 6, 2) || 'Workspace').trim();
+      const phoneRaw = valAt(wsTtl, 7, 2);
+      const sheetPhone = typeof phoneRaw === 'number' ? String(Math.round(phoneRaw)) : String(phoneRaw || '').trim();
+
+      const resolved = resolveTargetEmployee(sheetName, sheetPhone, filename, forcedTargetId);
+      const empId = resolved.existing ? resolved.existing.employee.id : resolved.newId;
+      const empName = resolved.existing ? resolved.existing.employee.name : resolved.newName;
+      const empPhone = (resolved.existing && resolved.existing.employee.phone) ? resolved.existing.employee.phone : sheetPhone;
+      const empCompany = (resolved.existing && resolved.existing.employee.company) ? resolved.existing.employee.company : company;
+
+      const attendance = [];
+      const rawAudits = [];
+      let currentBlock = [];
+      let currentYm = null;
+
+      for (let r = 10; r <= rangeTtl.e.r + 1; r++) {
+        const a = valAt(wsTtl, r, 1);
+        const b = valAt(wsTtl, r, 2);
+        const c = valAt(wsTtl, r, 3);
+        const d = valAt(wsTtl, r, 4);
+        const e = valAt(wsTtl, r, 5);
+        const fCell = cellAt(wsTtl, r, 6);
+        const f = fCell ? fCell.v : null;
+        const fForm = fCell && fCell.f ? String(fCell.f) : '';
+        const i = valAt(wsTtl, r, 9);
+
+        if (typeof a === 'string' && a.trim().toUpperCase() === 'DATE') {
+          currentBlock = [];
+          currentYm = null;
+          continue;
+        }
+
+        const dateStr = excelSerialToDateStr(a);
+        if (dateStr) {
+          const ym = dateStr.slice(0, 7);
+          currentYm = ym;
+          const brk = typeof c === 'number' ? c : 0;
+          const manualMins = typeof e === 'number' ? e : null;
+          const sheetHrs = typeof f === 'number' ? Math.round(f * 100) / 100 : 0;
+          const remark = i !== null && i !== undefined ? String(i).trim() : '';
+
+          const bStr = typeof b === 'string' ? b.trim() : '';
+          const dStr = typeof d === 'string' ? d.trim() : '';
+          const combinedTag = `${bStr} ${dStr} ${remark}`.trim();
+          const isLeave = /(LEAVE|VACATION|DASHERRA|DIWALI|HOLIDAY)/i.test(combinedTag);
+
+          const sMin = excelValToMinutes(b);
+          const eMin = excelValToMinutes(d);
+          let compHrs = 0;
+          let status = 'OFF / UNLOGGED';
+
+          if (manualMins !== null && manualMins > 0) {
+            compHrs = Math.round((manualMins / 60) * 100) / 100;
+            status = 'PRESENT';
+          } else if (sMin !== null && eMin !== null) {
+            let diff = eMin - sMin;
+            if (diff < 0) diff += 1440;
+            compHrs = Math.round(Math.max(0, (diff - brk) / 60) * 100) / 100;
+            status = 'PRESENT';
+          } else if (isLeave) {
+            status = 'LEAVE';
+          } else if ((sMin !== null) !== (eMin !== null)) {
+            rawAudits.push({
+              type: 'MISSING_PUNCH',
+              severity: 'warning',
+              employee: empName,
+              empId,
+              date: dateStr,
+              detail: `Missing punch on ${dateStr}: In=${sMin !== null ? formatMinutesToHHMM(sMin) : 'blank'}, Out=${eMin !== null ? formatMinutesToHHMM(eMin) : 'blank'}`
+            });
+          }
+
+          const finalRemark = remark || (isLeave ? (bStr || dStr) : '');
+          const rec = {
+            date: dateStr,
+            ym,
+            start: sMin !== null ? formatMinutesToHHMM(sMin) : (bStr || '-'),
+            end: eMin !== null ? formatMinutesToHHMM(eMin) : (dStr || '-'),
+            startMins: sMin,
+            endMins: eMin,
+            break_mins: Math.round(brk),
+            computed_hrs: compHrs,
+            sheet_hrs: sheetHrs,
+            status,
+            remark: finalRemark,
+            excelLeaveCat: status === 'LEAVE' ? inferExcelLeaveCategory(finalRemark) : null
+          };
+          attendance.push(rec);
+          currentBlock.push(rec);
+        } else if (a === null && typeof f === 'number' && fForm.toUpperCase().includes('SUM(')) {
+          if (currentBlock.length > 0) {
+            const actualSum = Math.round(currentBlock.reduce((acc, x) => acc + x.computed_hrs, 0) * 100) / 100;
+            const reportedSum = Math.round(f * 100) / 100;
+            if (Math.abs(actualSum - reportedSum) > 0.05) {
+              const diff = actualSum - reportedSum;
+              rawAudits.push({
+                type: 'BROKEN_SUM_FORMULA',
+                severity: 'high',
+                employee: empName,
+                empId,
+                date: currentYm || 'Monthly',
+                detail: `${currentYm} Excel total formula (=${fForm}) shows ${reportedSum.toFixed(2)} hrs, but actual daily hours add up to ${actualSum.toFixed(2)} hrs (${diff >= 0 ? '+' : ''}${diff.toFixed(2)} hrs).`
+              });
+            }
+          }
+          currentBlock = [];
+        }
+      }
+
+      const monthMap = { JAN:'01', FEB:'02', MAR:'03', APR:'04', MAY:'05', JUN:'06', JULY:'07', AUG:'08', SEPT:'09', OCT:'10', NOV:'11', DEC:'12' };
+      const monthSheets = wb.SheetNames.filter(n => /^(JAN|FEB|MAR|APR|MAY|JUN|JULY|AUG|SEPT|OCT|NOV|DEC)\s*\d{2}$/i.test(n.trim()));
+      const tasks = [];
+      const attByDate = {};
+      attendance.forEach(a => { attByDate[a.date] = a; });
+
+      monthSheets.forEach(mSheet => {
+        const ws = wb.Sheets[mSheet];
+        const rng = XLSX.utils.decode_range(ws['!ref'] || 'A1:DZ100');
+        const prefix = mSheet.trim().split(/\s+/)[0].toUpperCase();
+        const yearSuffix = mSheet.trim().slice(-2);
+        const expectedYm = `20${yearSuffix}-${monthMap[prefix]}`;
+
+        for (let c = 1; c <= rng.e.c + 1; c++) {
+          const dVal = valAt(ws, 1, c);
+          const dateStr = excelSerialToDateStr(dVal);
+          if (!dateStr) continue;
+
+          if (!dateStr.startsWith(expectedYm)) {
+            rawAudits.push({
+              type: 'DATE_HEADER_ANOMALY',
+              severity: 'low',
+              employee: empName,
+              empId,
+              date: dateStr,
+              detail: `Tab "${mSheet}" has date ${dateStr} which does not belong to ${expectedYm}.`
+            });
+          }
+
+          const taskCol = c - 1;
+          const checkCol = c;
+          const commCol = c + 1;
+          let nameCol = null;
+          if (c > 2 && String(valAt(ws, 2, c - 2) || '').trim().toUpperCase() === 'NAME') nameCol = c - 2;
+          else if (c + 2 <= rng.e.c + 1 && String(valAt(ws, 2, c + 2) || '').trim().toUpperCase() === 'NAME') nameCol = c + 2;
+
+          let section = 'CORE_DAILY';
+          let dayLeaveNote = null;
+
+          for (let r = 3; r <= rng.e.r + 1; r++) {
+            const tRaw = valAt(ws, r, taskCol);
+            const chkRaw = valAt(ws, r, checkCol);
+            const comRaw = valAt(ws, r, commCol);
+
+            const tStr = tRaw !== null && tRaw !== undefined ? String(tRaw).trim() : '';
+            const chkStr = chkRaw !== null && chkRaw !== undefined ? String(chkRaw).trim().toUpperCase() : '';
+            const comStr = comRaw !== null && comRaw !== undefined ? String(comRaw).trim() : '';
+
+            if (!tStr && !chkStr && !comStr) {
+              if (section === 'SCHEDULED_WORK' && r >= 30) section = 'ADS_AUDIT';
+              continue;
+            }
+
+            const upT = tStr.toUpperCase();
+            if ((upT === 'WORK' || upT === 'OTHERS') && !chkStr) {
+              section = 'SCHEDULED_WORK';
+              continue;
+            }
+            if ((upT === 'ADS' || upT === 'ADS CHECK') && !chkStr) {
+              section = 'ADS_AUDIT';
+              continue;
+            }
+            if (!tStr && comStr) {
+              dayLeaveNote = comStr;
+              continue;
+            }
+            if (!tStr) continue;
+
+            let slaMins = null;
+            const mSla = tStr.match(/(\d+)\s*MIN/i);
+            if (mSla) {
+              slaMins = parseInt(mSla[1], 10);
+            } else if (nameCol) {
+              const nVal = String(valAt(ws, r, nameCol) || '');
+              const mNsla = nVal.match(/(\d+)\s*MIN/i);
+              if (mNsla) slaMins = parseInt(mNsla[1], 10);
+            }
+
+            if (!chkStr && !comStr) continue;
+
+            let status = chkStr || 'UNMARKED';
+            if (comStr && /(LEAVE|VACATION|DASHERRA|DIWALI|HOLIDAY)/i.test(comStr)) {
+              dayLeaveNote = comStr;
+              if (status === 'NONE' || status === 'UNMARKED') status = 'LEAVE';
+            }
+
+            tasks.push({
+              date: dateStr,
+              ym: dateStr.slice(0, 7),
+              sheet: mSheet,
+              section,
+              task: tStr,
+              sla_mins: slaMins,
+              status,
+              comment: comStr
+            });
+
+            if (status === 'NOT DONE' || status === 'DELAYED') {
+              rawAudits.push({
+                type: 'TASK_EXCEPTION',
+                severity: 'warning',
+                employee: empName,
+                empId,
+                date: dateStr,
+                detail: `[${mSheet}] ${tStr} marked '${status}'${comStr ? ` (${comStr})` : ''}`
+              });
+            }
+          }
+
+          if (dayLeaveNote && attByDate[dateStr]) {
+            if (attByDate[dateStr].status !== 'PRESENT') {
+              attByDate[dateStr].status = 'LEAVE';
+              attByDate[dateStr].excelLeaveCat = inferExcelLeaveCategory(dayLeaveNote);
+            }
+            if (!attByDate[dateStr].remark) attByDate[dateStr].remark = dayLeaveNote;
+          }
+        }
+      });
+
+      const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      const prevLinked = (resolved.existing && resolved.existing.linkedFiles) ? resolved.existing.linkedFiles : [];
+      const updatedLinked = prevLinked.includes(filename) ? prevLinked : [...prevLinked, filename];
+
+      return {
+        employee: {
+          id: empId,
+          name: empName,
+          company: empCompany,
+          phone: empPhone,
+          sourceFile: filename,
+          matchMethod: resolved.method,
+          lastSynced: nowStr
+        },
+        hrConfig: resolved.existing ? resolved.existing.hrConfig : defaultHRConfig(),
+        manualLeaves: resolved.existing ? resolved.existing.manualLeaves : [],
+        linkedFiles: updatedLinked,
+        attendance,
+        tasks,
+        rawAudits
+      };
+    }
+
+    // ==========================================
+    // 3. DRAG & DROP + FILE UPLOAD HANDLERS
+    // ==========================================
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => /\.(xlsm|xlsx|xls)$/i.test(f.name) && !f.name.startsWith('~$'));
+      if (files.length === 0) {
+        showToast('Please drop valid Excel files (.xlsm or .xlsx).', true);
+        return;
+      }
+
+      const forcedTarget = document.getElementById('upload-target-emp').value;
+      if (forcedTarget !== 'AUTO' && files.length > 1) {
+        showToast('When selecting a specific employee, please drop 1 Excel file at a time (or switch to Auto-Detect for multiple files).', true);
+        return;
+      }
+
+      let syncedNames = [];
+      let totalAtt = 0;
+      let totalTasks = 0;
+
+      for (const file of files) {
+        try {
+          const buf = await file.arrayBuffer();
+          const parsed = parseWorkbookBuffer(buf, file.name, forcedTarget);
+          await saveEmployeeRecord(parsed);
+          syncedNames.push(parsed.employee.name);
+          totalAtt += parsed.attendance.length;
+          totalTasks += parsed.tasks.length;
+        } catch (err) {
+          console.error(err);
+          showToast(`Could not read ${file.name}: ${err.message}`, true);
+          return;
+        }
+      }
+
+      document.getElementById('upload-target-emp').value = 'AUTO';
+      showToast(`Imported ${syncedNames.join(', ')} (${totalAtt} attendance days & ${totalTasks.toLocaleString()} daily tasks updated).`);
+      refreshUI();
+    }
+
+    document.getElementById('excel-file-input').addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      e.target.value = '';
+    });
+    document.getElementById('folder-file-input').addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    const dz = document.getElementById('dropzone');
+    const dragOverlay = document.getElementById('drag-overlay');
+    let dragDepth = 0;
+    window.addEventListener('dragenter', (e) => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+        dragDepth++;
+        dz.classList.add('dragover');
+        dragOverlay.classList.add('visible');
+      }
+    });
+    window.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) {
+        dz.classList.remove('dragover');
+        dragOverlay.classList.remove('visible');
+      }
+    });
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragDepth = 0;
+      dz.classList.remove('dragover');
+      dragOverlay.classList.remove('visible');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+
+    document.getElementById('backup-restore-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const list = (parsed && Array.isArray(parsed.records))
+          ? parsed.records
+          : (Array.isArray(parsed) ? parsed : Object.values(parsed));
+        let count = 0;
+        for (const rec of list) {
+          if (rec && rec.employee && rec.employee.id) {
+            await saveEmployeeRecord(rec);
+            count++;
+          }
+        }
+        showToast(`Loaded ${count} employee profile(s) from backup file.`);
+        refreshUI();
+      } catch (err) {
+        showToast('Could not read backup file. Please select a valid backup file.', true);
+      }
+      e.target.value = '';
+    });
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast-box');
+      el.textContent = msg;
+      el.className = isError ? 'toast error' : 'toast';
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 6500);
+    }
+
+    // ==========================================
+    // 4. MANUAL LEAVES & HR CONFIG LOGIC
+    // ==========================================
+    function getUnifiedLeavesForEmployee(rec) {
+      const manualByDate = {};
+      (rec.manualLeaves || []).forEach(ml => {
+        manualByDate[ml.date] = ml;
+      });
+
+      const unified = [];
+      (rec.manualLeaves || []).forEach(ml => {
+        unified.push({
+          id: ml.id,
+          empId: rec.employee.id,
+          empName: rec.employee.name,
+          date: ml.date,
+          ym: ml.date.slice(0, 7),
+          source: 'ADMIN_MANUAL',
+          category: ml.category,
+          units: Number(ml.units) || 1,
+          reason: ml.reason || ''
+        });
+      });
+
+      (rec.attendance || []).forEach(a => {
+        if (a.status === 'LEAVE' && !manualByDate[a.date]) {
+          unified.push({
+            id: `excel_${rec.employee.id}_${a.date}`,
+            empId: rec.employee.id,
+            empName: rec.employee.name,
+            date: a.date,
+            ym: a.ym,
+            source: 'EXCEL_SHEET',
+            category: a.excelLeaveCat || 'UNCLASSIFIED',
+            units: 1,
+            reason: a.remark || 'Marked LEAVE in Excel'
+          });
+        }
+      });
+
+      return unified.sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function computeEmployeeMetrics(rec, monthFilter = 'ALL') {
+      const cfg = rec.hrConfig || defaultHRConfig();
+      const allLeaves = getUnifiedLeavesForEmployee(rec);
+
+      let clUsed = 0, slUsed = 0, plUsed = 0, lwpUsed = 0, holUsed = 0, unclassUsed = 0;
+      allLeaves.forEach(l => {
+        if (l.category === 'CL') clUsed += l.units;
+        else if (l.category === 'SL') slUsed += l.units;
+        else if (l.category === 'PL') plUsed += l.units;
+        else if (l.category === 'LWP') lwpUsed += l.units;
+        else if (l.category === 'HOLIDAY') holUsed += l.units;
+        else unclassUsed += l.units;
+      });
+
+      const clRem = Math.max(0, cfg.clQuota - clUsed);
+      const slRem = Math.max(0, cfg.slQuota - slUsed);
+      const plRem = Math.max(0, cfg.plQuota - plUsed);
+      const totalPaidQuota = cfg.clQuota + cfg.slQuota + cfg.plQuota;
+      const totalPaidRem = Math.max(0, totalPaidQuota - (clUsed + slUsed + plUsed));
+
+      const attPeriod = (rec.attendance || []).filter(a => monthFilter === 'ALL' || a.ym === monthFilter);
+      const presentRows = attPeriod.filter(a => a.status === 'PRESENT');
+      const netHours = presentRows.reduce((s, a) => s + a.computed_hrs, 0);
+
+      const periodLeaves = allLeaves.filter(l => monthFilter === 'ALL' || l.ym === monthFilter);
+      const periodLwpDays = periodLeaves.filter(l => l.category === 'LWP').reduce((s, l) => s + l.units, 0);
+
+      let estPay = 0;
+      if (cfg.payRate > 0) {
+        if (cfg.payType === 'HOURLY') {
+          estPay = netHours * cfg.payRate;
+        } else {
+          const monthsCount = monthFilter === 'ALL'
+            ? Math.max(1, new Set(presentRows.map(a => a.ym)).size)
+            : 1;
+          const gross = cfg.payRate * monthsCount;
+          const perDay = cfg.payRate / (cfg.stdDaysPerMonth || 26);
+          estPay = Math.max(0, gross - (periodLwpDays * perDay));
+        }
+      }
+
+      const shiftStartMins = excelValToMinutes(cfg.shiftStart) ?? (10 * 60 + 30);
+      const grace = Number(cfg.graceMins) || 15;
+      const dynamicLateAudits = [];
+      presentRows.forEach(a => {
+        if (typeof a.startMins === 'number' && a.startMins > shiftStartMins + grace) {
+          const lateBy = Math.round(a.startMins - shiftStartMins);
+          dynamicLateAudits.push({
+            type: 'LATE_LOGIN',
+            severity: lateBy >= 60 ? 'warning' : 'low',
+            employee: rec.employee.name,
+            empId: rec.employee.id,
+            date: a.date,
+            detail: `Logged in at ${a.start} (${lateBy} mins after ${cfg.shiftStart} shift start).`
+          });
+        }
+      });
+
+      return {
+        cfg,
+        allLeaves,
+        clUsed, slUsed, plUsed, lwpUsed, holUsed, unclassUsed,
+        clRem, slRem, plRem, totalPaidQuota, totalPaidRem,
+        presentCount: presentRows.length,
+        netHours,
+        estPay,
+        dynamicLateAudits
+      };
+    }
+
+    async function handleAddManualLeave(e) {
+      e.preventDefault();
+      const empId = document.getElementById('ml-emp').value;
+      const rec = crmRecords[empId];
+      if (!rec) return showToast('Please add or select an employee first.', true);
+
+      const category = document.getElementById('ml-type').value;
+      const fromStr = document.getElementById('ml-from').value;
+      const toStr = document.getElementById('ml-to').value;
+      const units = parseFloat(document.getElementById('ml-unit').value) || 1;
+      const reason = document.getElementById('ml-reason').value.trim();
+
+      if (!fromStr || !toStr || toStr < fromStr) {
+        return showToast('Please select a valid From and To date.', true);
+      }
+
+      const startD = new Date(fromStr + 'T00:00:00');
+      const endD = new Date(toStr + 'T00:00:00');
+      const datesToAdd = [];
+      for (let d = new Date(startD); d <= endD; d.setDate(d.getDate() + 1)) {
+        if (d.getDay() === 0 && fromStr !== toStr) continue;
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        datesToAdd.push(`${y}-${m}-${day}`);
+      }
+
+      if (datesToAdd.length === 0) {
+        return showToast('Selected date range only has a Sunday.', true);
+      }
+
+      const map = {};
+      (rec.manualLeaves || []).forEach(x => { map[x.date] = x; });
+      datesToAdd.forEach(dt => {
+        map[dt] = {
+          id: `ml_${empId}_${dt}`,
+          date: dt,
+          category,
+          units,
+          reason: reason || `Admin ${category}`
+        };
+      });
+      rec.manualLeaves = Object.values(map);
+
+      await saveEmployeeRecord(rec);
+      document.getElementById('ml-reason').value = '';
+      showToast(`Saved ${datesToAdd.length} day(s) of ${category} for ${rec.employee.name}.`);
+      refreshUI();
+    }
+
+    async function classifyExcelLeave(empId, dateStr, newCategory) {
+      if (!newCategory) return;
+      const rec = crmRecords[empId];
+      if (!rec) return;
+      const attRow = (rec.attendance || []).find(a => a.date === dateStr);
+      const existingRemark = attRow ? attRow.remark : '';
+
+      const map = {};
+      (rec.manualLeaves || []).forEach(x => { map[x.date] = x; });
+      map[dateStr] = {
+        id: `ml_${empId}_${dateStr}`,
+        date: dateStr,
+        category: newCategory,
+        units: 1,
+        reason: existingRemark || `Marked as ${newCategory}`
+      };
+      rec.manualLeaves = Object.values(map);
+      await saveEmployeeRecord(rec);
+      showToast(`Updated ${dateStr} for ${rec.employee.name} to ${newCategory}.`);
+      refreshUI();
+    }
+
+    async function deleteManualLeave(empId, dateStr) {
+      const rec = crmRecords[empId];
+      if (!rec) return;
+      rec.manualLeaves = (rec.manualLeaves || []).filter(x => x.date !== dateStr);
+      await saveEmployeeRecord(rec);
+      showToast(`Removed leave entry for ${dateStr}.`);
+      refreshUI();
+    }
+
+    function openNewEmployeeModal() {
+      document.getElementById('hr-modal-title').textContent = 'Add Staff Member';
+      document.getElementById('hr-emp-id').value = '';
+      document.getElementById('hr-name').value = '';
+      document.getElementById('hr-phone').value = '';
+      document.getElementById('hr-designation').value = 'Operations Executive';
+      document.getElementById('hr-company').value = '';
+      document.getElementById('hr-cl').value = 7;
+      document.getElementById('hr-sl').value = 7;
+      document.getElementById('hr-pl').value = 15;
+      document.getElementById('hr-shift-start').value = '10:30';
+      document.getElementById('hr-shift-end').value = '19:30';
+      document.getElementById('hr-grace').value = 15;
+      document.getElementById('hr-pay-type').value = 'MONTHLY';
+      document.getElementById('hr-pay-rate').value = 0;
+      document.getElementById('hr-work-days').value = 26;
+      document.getElementById('hr-modal').classList.add('open');
+    }
+
+    function openEditHRModal(empId) {
+      const rec = crmRecords[empId];
+      if (!rec) return;
+      const cfg = rec.hrConfig || defaultHRConfig();
+      document.getElementById('hr-modal-title').textContent = `Edit Quotas & Salary — ${rec.employee.name}`;
+      document.getElementById('hr-emp-id').value = empId;
+      document.getElementById('hr-name').value = rec.employee.name;
+      document.getElementById('hr-phone').value = rec.employee.phone || '';
+      document.getElementById('hr-designation').value = cfg.designation || '';
+      document.getElementById('hr-company').value = rec.employee.company || '';
+      document.getElementById('hr-cl').value = cfg.clQuota;
+      document.getElementById('hr-sl').value = cfg.slQuota;
+      document.getElementById('hr-pl').value = cfg.plQuota;
+      document.getElementById('hr-shift-start').value = cfg.shiftStart || '10:30';
+      document.getElementById('hr-shift-end').value = cfg.shiftEnd || '19:30';
+      document.getElementById('hr-grace').value = cfg.graceMins ?? 15;
+      document.getElementById('hr-pay-type').value = cfg.payType || 'MONTHLY';
+      document.getElementById('hr-pay-rate').value = cfg.payRate || 0;
+      document.getElementById('hr-work-days').value = cfg.stdDaysPerMonth || 26;
+      document.getElementById('hr-modal').classList.add('open');
+    }
+
+    function closeHRModal() {
+      document.getElementById('hr-modal').classList.remove('open');
+    }
+
+    async function saveHRSettings(e) {
+      e.preventDefault();
+      const existingId = document.getElementById('hr-emp-id').value;
+      const nameVal = document.getElementById('hr-name').value.trim();
+      if (!nameVal) return;
+
+      const empId = existingId || (nameVal.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'emp_' + Date.now());
+      const prev = crmRecords[empId];
+
+      const updatedRec = {
+        employee: {
+          id: empId,
+          name: nameVal,
+          company: document.getElementById('hr-company').value.trim() || 'Workspace',
+          phone: document.getElementById('hr-phone').value.trim(),
+          sourceFile: prev ? prev.employee.sourceFile : 'No Excel uploaded yet',
+          matchMethod: prev ? prev.employee.matchMethod : 'Added manually',
+          lastSynced: prev ? prev.employee.lastSynced : 'Waiting for Excel'
+        },
+        hrConfig: {
+          designation: document.getElementById('hr-designation').value.trim() || 'Operations Executive',
+          clQuota: parseFloat(document.getElementById('hr-cl').value) || 0,
+          slQuota: parseFloat(document.getElementById('hr-sl').value) || 0,
+          plQuota: parseFloat(document.getElementById('hr-pl').value) || 0,
+          shiftStart: document.getElementById('hr-shift-start').value || '10:30',
+          shiftEnd: document.getElementById('hr-shift-end').value || '19:30',
+          graceMins: parseInt(document.getElementById('hr-grace').value, 10) || 15,
+          payType: document.getElementById('hr-pay-type').value,
+          payRate: parseFloat(document.getElementById('hr-pay-rate').value) || 0,
+          stdDaysPerMonth: parseInt(document.getElementById('hr-work-days').value, 10) || 26
+        },
+        manualLeaves: prev ? prev.manualLeaves : [],
+        linkedFiles: prev ? prev.linkedFiles : [],
+        attendance: prev ? prev.attendance : [],
+        tasks: prev ? prev.tasks : [],
+        rawAudits: prev ? prev.rawAudits : []
+      };
+
+      await saveEmployeeRecord(updatedRec);
+      closeHRModal();
+      showToast(`Saved settings for ${nameVal}.`);
+      refreshUI();
+      if (selectedProfileEmpId === empId) renderEmployeeProfile(empId);
+    }
+
+    // ==========================================
+    // 5. NAVIGATION & FILTERING
+    // ==========================================
+    const viewTitles = {
+      dashboard: ['Overview', 'Attendance, leave balances, daily work checklists, and sheet checks in one place'],
+      leaves: ['Leaves & Salary', 'Add Sick, Casual, and Paid leaves, check remaining balances, and view salary estimates'],
+      staff: ['Staff Directory', 'Employee profiles, shift rules, leave quotas, and daily attendance logs'],
+      tasks: ['Daily Work Log', 'Daily checklists and scheduled tasks across all months'],
+      ads: ['Product Ads Check', 'Product-wise Amazon campaign check coverage and status'],
+      exports: ['Reports & Backup', 'Download CSV reports for Excel or save a backup file of your data']
+    };
+
+    function switchView(v) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.toggle('active', sec.id === `view-${v}`));
+      document.getElementById('page-title').textContent = viewTitles[v][0];
+      document.getElementById('page-subtitle').textContent = viewTitles[v][1];
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    ['global-emp-filter', 'global-month-filter', 'audit-type-filter', 'leave-log-type-filter'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        taskPage = 1;
+        renderDashboard();
+        renderLeavesView();
+        renderTasks();
+        renderAds();
+      });
+    });
+
+    ['task-search', 'task-section-filter', 'task-status-filter', 'task-date-filter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        taskPage = 1;
+        renderTasks();
+      });
+    });
+
+    document.getElementById('ads-search').addEventListener('input', renderAds);
+    document.getElementById('profile-status-filter').addEventListener('change', () => {
+      if (selectedProfileEmpId) renderEmployeeProfile(selectedProfileEmpId);
+    });
+
+    function resetTaskFilters() {
+      document.getElementById('task-search').value = '';
+      document.getElementById('task-section-filter').value = 'ALL';
+      document.getElementById('task-status-filter').value = 'ALL';
+      document.getElementById('task-date-filter').value = '';
+      taskPage = 1;
+      renderTasks();
+    }
+
+    function changeTaskPage(delta) {
+      taskPage = Math.max(1, taskPage + delta);
+      renderTasks();
+    }
+
+    // ==========================================
+    // 6. AGGREGATION & RENDERING
+    // ==========================================
+    function getFilteredDataset() {
+      const empFilter = document.getElementById('global-emp-filter').value;
+      const monthFilter = document.getElementById('global-month-filter').value;
+      const allRecords = Object.values(crmRecords);
+      const records = empFilter === 'ALL' ? allRecords : allRecords.filter(r => r.employee.id === empFilter);
+
+      let attendance = [];
+      let tasks = [];
+      let audits = [];
+
+      records.forEach(r => {
+        const metrics = computeEmployeeMetrics(r, monthFilter);
+        const manualMap = {};
+        (r.manualLeaves || []).forEach(ml => { manualMap[ml.date] = ml; });
+
+        r.attendance.forEach(a => {
+          if (monthFilter === 'ALL' || a.ym === monthFilter) {
+            const ov = manualMap[a.date];
+            attendance.push({
+              ...a,
+              status: ov ? 'LEAVE' : a.status,
+              remark: ov ? `[${ov.category}] ${ov.reason}` : a.remark,
+              empId: r.employee.id,
+              empName: r.employee.name
+            });
+          }
+        });
+        r.tasks.forEach(t => {
+          if (monthFilter === 'ALL' || t.ym === monthFilter) {
+            tasks.push({ ...t, empId: r.employee.id, empName: r.employee.name });
+          }
+        });
+        [...(r.rawAudits || []), ...metrics.dynamicLateAudits].forEach(au => {
+          if (monthFilter === 'ALL' || (au.date && au.date.startsWith(monthFilter))) {
+            audits.push(au);
+          }
+        });
+      });
+
+      return { records, attendance, tasks, audits };
+    }
+
+    function populateAllEmployeeDropdowns() {
+      const emps = Object.values(crmRecords).map(r => r.employee).sort((a, b) => a.name.localeCompare(b.name));
+
+      const empSel = document.getElementById('global-emp-filter');
+      const prevEmp = empSel.value;
+      empSel.innerHTML = `<option value="ALL">All Staff Members (${emps.length})</option>` +
+        emps.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('');
+      if (emps.some(e => e.id === prevEmp)) empSel.value = prevEmp;
+
+      const targetSel = document.getElementById('upload-target-emp');
+      const prevTarget = targetSel.value;
+      targetSel.innerHTML = `<option value="AUTO">Auto-Detect from Sheet</option>` +
+        emps.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('');
+      if (emps.some(e => e.id === prevTarget)) targetSel.value = prevTarget;
+
+      const mlSel = document.getElementById('ml-emp');
+      const prevMl = mlSel.value;
+      mlSel.innerHTML = emps.length
+        ? emps.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('')
+        : `<option value="">-- Add Staff or Drop Excel First --</option>`;
+      if (emps.some(e => e.id === prevMl)) mlSel.value = prevMl;
+
+      const monthSel = document.getElementById('global-month-filter');
+      const prevMonth = monthSel.value;
+      const ymSet = new Set();
+      Object.values(crmRecords).forEach(r => {
+        r.attendance.forEach(a => ymSet.add(a.ym));
+        r.tasks.forEach(t => ymSet.add(t.ym));
+        (r.manualLeaves || []).forEach(l => ymSet.add(l.date.slice(0, 7)));
+      });
+      const yms = Array.from(ymSet).sort();
+      monthSel.innerHTML = `<option value="ALL">All Months (2026)</option>` +
+        yms.map(ym => `<option value="${ym}">${ym}</option>`).join('');
+      if (yms.includes(prevMonth)) monthSel.value = prevMonth;
+    }
+
+    function refreshUI() {
+      populateAllEmployeeDropdowns();
+      const allEmps = Object.values(crmRecords);
+      const totalTasks = allEmps.reduce((s, r) => s + r.tasks.length, 0);
+      const totalAudits = allEmps.reduce((s, r) => {
+        const m = computeEmployeeMetrics(r, 'ALL');
+        return s + (r.rawAudits || []).length + m.dynamicLateAudits.length;
+      }, 0);
+      const totalLeaves = allEmps.reduce((s, r) => s + getUnifiedLeavesForEmployee(r).length, 0);
+      const totalAds = allEmps.reduce((s, r) => s + r.tasks.filter(t => t.section === 'ADS_AUDIT').length, 0);
+
+      document.getElementById('nav-count-staff').textContent = allEmps.length;
+      document.getElementById('nav-count-leaves').textContent = totalLeaves;
+      document.getElementById('nav-count-audits').textContent = totalAudits;
+      document.getElementById('nav-count-tasks').textContent = totalTasks.toLocaleString();
+      document.getElementById('nav-count-ads').textContent = totalAds.toLocaleString();
+      document.getElementById('sidebar-sync-status').textContent = allEmps.length
+        ? `${allEmps.length} staff profile(s) active`
+        : 'Ready for Excel drop';
+
+      renderDashboard();
+      renderLeavesView();
+      renderStaffDirectory();
+      renderTasks();
+      renderAds();
+    }
+
+    function renderDashboard() {
+      const { records, attendance, tasks, audits } = getFilteredDataset();
+      const monthFilter = document.getElementById('global-month-filter').value;
+
+      const presentDays = attendance.filter(a => a.status === 'PRESENT');
+      const totalVerifiedHrs = presentDays.reduce((s, a) => s + a.computed_hrs, 0);
+      const avgHrs = presentDays.length ? (totalVerifiedHrs / presentDays.length) : 0;
+
+      let totalPeriodLeaves = 0;
+      records.forEach(r => {
+        const lvs = getUnifiedLeavesForEmployee(r).filter(l => monthFilter === 'ALL' || l.ym === monthFilter);
+        totalPeriodLeaves += lvs.reduce((s, l) => s + l.units, 0);
+      });
+
+      const actionableTasks = tasks.filter(t => t.status !== 'NO CAMP' && t.status !== 'LEAVE');
+      const doneTasks = actionableTasks.filter(t => t.status === 'DONE');
+      const sopPct = actionableTasks.length ? Math.round((doneTasks.length / actionableTasks.length) * 100) : 0;
+
+      document.getElementById('kpi-staff').textContent = records.length;
+      const depts = records.map(r => r.employee.company).filter((v, i, a) => v && a.indexOf(v) === i);
+      document.getElementById('kpi-staff-sub').textContent = records.length
+        ? (depts.length ? depts.join(', ') : `${records.length} active profile(s)`)
+        : 'Drop Excel files above to start';
+
+      document.getElementById('kpi-days').textContent = presentDays.length;
+      document.getElementById('kpi-leaves-sub').textContent = `${totalPeriodLeaves} leave / holiday day(s)`;
+
+      document.getElementById('kpi-hours').textContent = totalVerifiedHrs.toFixed(2);
+      document.getElementById('kpi-hours-sub').textContent = `Avg ${avgHrs.toFixed(2)} hrs / active day`;
+
+      document.getElementById('kpi-sop').textContent = `${sopPct}%`;
+      document.getElementById('kpi-sop-sub').textContent = `${doneTasks.length.toLocaleString()} / ${actionableTasks.length.toLocaleString()} tasks done`;
+
+      document.getElementById('kpi-audits').textContent = audits.length;
+      const sumBugs = audits.filter(a => a.type === 'BROKEN_SUM_FORMULA').length;
+      const lateCount = audits.filter(a => a.type === 'LATE_LOGIN').length;
+      document.getElementById('kpi-audits-sub').textContent = `${sumBugs} total error(s), ${lateCount} late login(s)`;
+
+      const monthNames = ['JAN','FEB','MAR','APR','MAY','JUN','JULY','AUG','SEPT','OCT','NOV','DEC'];
+      const hrsByMonth = {};
+      const daysByMonth = {};
+      for (let m = 1; m <= 12; m++) {
+        const key = `2026-${String(m).padStart(2, '0')}`;
+        hrsByMonth[key] = 0;
+        daysByMonth[key] = 0;
+      }
+      presentDays.forEach(a => {
+        if (hrsByMonth[a.ym] !== undefined) {
+          hrsByMonth[a.ym] += a.computed_hrs;
+          daysByMonth[a.ym] += 1;
+        }
+      });
+      const maxHrs = Math.max(10, ...Object.values(hrsByMonth));
+      const chartEl = document.getElementById('monthly-chart');
+      const labelsEl = document.getElementById('monthly-chart-labels');
+      const sortedYms = Object.keys(hrsByMonth).sort();
+
+      chartEl.innerHTML = sortedYms.map((ym) => {
+        const val = hrsByMonth[ym];
+        const days = daysByMonth[ym];
+        const hPct = Math.round((val / maxHrs) * 145);
+        return `
+          <div class="bar-col" title="${ym}: ${val.toFixed(2)} hrs across ${days} present day(s)">
+            <div class="bar-val num">${val > 0 ? val.toFixed(0) : ''}</div>
+            <div class="bar-fill ${val === 0 ? 'empty' : ''}" style="height:${Math.max(val > 0 ? 8 : 3, hPct)}px"></div>
+          </div>
+        `;
+      }).join('');
+
+      labelsEl.innerHTML = monthNames.map(lbl => `<div class="bar-lbl">${lbl}</div>`).join('');
+
+      const teamTbody = document.getElementById('team-summary-tbody');
+      if (records.length === 0) {
+        teamTbody.innerHTML = `<tr><td colspan="6" class="empty-state">No employee sheets added yet.</td></tr>`;
+      } else {
+        teamTbody.innerHTML = records.map(r => {
+          const m = computeEmployeeMetrics(r, monthFilter);
+          const tks = r.tasks.filter(t => (monthFilter === 'ALL' || t.ym === monthFilter) && t.status !== 'NO CAMP' && t.status !== 'LEAVE');
+          const dn = tks.filter(t => t.status === 'DONE').length;
+          const pct = tks.length ? Math.round((dn / tks.length) * 100) : 0;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(r.employee.name)}</strong><br><span style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(m.cfg.designation)}</span></td>
+              <td class="num">${m.presentCount}</td>
+              <td class="num"><strong>${m.netHours.toFixed(2)}</strong></td>
+              <td class="num"><span class="pill ${m.totalPaidRem <= 2 ? 'pill-warn' : 'pill-info'}">${m.totalPaidRem} / ${m.totalPaidQuota} d</span></td>
+              <td class="num"><span class="pill ${pct >= 90 ? 'pill-done' : 'pill-warn'}">${pct}%</span></td>
+              <td><button class="btn btn-sm" onclick="openEmployeeProfile('${r.employee.id}')">Open</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const auditTypeFilter = document.getElementById('audit-type-filter').value;
+      const filteredAudits = auditTypeFilter === 'ALL' ? audits : audits.filter(a => a.type === auditTypeFilter);
+      const auditTbody = document.getElementById('audit-tbody');
+      if (filteredAudits.length === 0) {
+        auditTbody.innerHTML = `<tr><td colspan="5" class="empty-state">${records.length ? 'No alerts matching this filter.' : 'Drop an Excel sheet above to check hours, formulas, and tasks automatically.'}</td></tr>`;
+      } else {
+        const typeLabels = {
+          BROKEN_SUM_FORMULA: 'Excel Total Error',
+          LATE_LOGIN: 'Late Login',
+          TASK_EXCEPTION: 'Task Alert',
+          MISSING_PUNCH: 'Missing Punch',
+          DATE_HEADER_ANOMALY: 'Date Typo'
+        };
+        auditTbody.innerHTML = filteredAudits.slice(0, 100).map(a => {
+          const sevClass = a.severity === 'high' ? 'pill-high' : (a.severity === 'warning' ? 'pill-warn' : 'pill-neutral');
+          return `
+            <tr>
+              <td><span class="pill ${sevClass}">${a.severity.toUpperCase()}</span></td>
+              <td><strong>${escapeHtml(a.employee)}</strong></td>
+              <td class="num">${escapeHtml(a.date)}</td>
+              <td><span class="pill pill-neutral">${escapeHtml(typeLabels[a.type] || a.type)}</span></td>
+              <td>${escapeHtml(a.detail)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderQuotaMeter(used, quota, rem, colorHex, pillCls) {
+      const pct = quota > 0 ? Math.min(100, Math.round((rem / quota) * 100)) : 0;
+      return `
+        <div class="quota-cell num">
+          <div class="quota-top">
+            <span style="color:var(--text-muted); font-size:11.5px;">${used} / ${quota}</span>
+            <span class="pill ${rem <= 1 ? 'pill-warn' : pillCls}">${rem} left</span>
+          </div>
+          <div class="quota-bar">
+            <div class="quota-bar-fill" style="width:${pct}%; background:${rem <= 1 ? '#f79009' : colorHex};"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeavesView() {
+      const empFilter = document.getElementById('global-emp-filter').value;
+      const monthFilter = document.getElementById('global-month-filter').value;
+      const catFilter = document.getElementById('leave-log-type-filter').value;
+
+      const allRecords = Object.values(crmRecords);
+      const records = empFilter === 'ALL' ? allRecords : allRecords.filter(r => r.employee.id === empFilter);
+
+      const balTbody = document.getElementById('leave-balance-tbody');
+      if (records.length === 0) {
+        balTbody.innerHTML = `<tr><td colspan="9" class="empty-state">Add a staff member or drop an Excel file to see leave balances.</td></tr>`;
+      } else {
+        balTbody.innerHTML = records.map(r => {
+          const m = computeEmployeeMetrics(r, monthFilter);
+          const payStr = m.cfg.payRate > 0
+            ? `&#8377;${m.estPay.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`
+            : `<span style="color:var(--text-muted); font-size:12px;">Not set</span>`;
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(r.employee.name)}</strong><br>
+                <span style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(m.cfg.designation)}</span>
+              </td>
+              <td>${renderQuotaMeter(m.clUsed, m.cfg.clQuota, m.clRem, '#6172f3', 'pill-cl')}</td>
+              <td>${renderQuotaMeter(m.slUsed, m.cfg.slQuota, m.slRem, '#f79009', 'pill-sl')}</td>
+              <td>${renderQuotaMeter(m.plUsed, m.cfg.plQuota, m.plRem, '#12b76a', 'pill-pl')}</td>
+              <td class="num"><strong>${m.totalPaidRem}</strong> / ${m.totalPaidQuota} d</td>
+              <td class="num">${m.unclassUsed > 0 ? `<span class="pill pill-warn">${m.unclassUsed} label needed</span>` : '0'}</td>
+              <td class="num">${m.lwpUsed} Unpaid / ${m.holUsed} Hol</td>
+              <td class="num"><strong>${payStr}</strong></td>
+              <td><button class="btn btn-sm" onclick="openEditHRModal('${r.employee.id}')">Edit Quotas / Salary</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      let register = [];
+      records.forEach(r => {
+        getUnifiedLeavesForEmployee(r).forEach(l => {
+          if (monthFilter !== 'ALL' && l.ym !== monthFilter) return;
+          if (catFilter !== 'ALL' && l.category !== catFilter) return;
+          register.push(l);
+        });
+      });
+      register.sort((a, b) => b.date.localeCompare(a.date));
+
+      const regTbody = document.getElementById('leave-register-tbody');
+      if (register.length === 0) {
+        regTbody.innerHTML = `<tr><td colspan="7" class="empty-state">No leave entries match the current filters.</td></tr>`;
+      } else {
+        regTbody.innerHTML = register.map(l => {
+          const catMap = {
+            CL: ['Casual Leave (CL)', 'pill-cl'],
+            SL: ['Sick Leave (SL)', 'pill-sl'],
+            PL: ['Paid Leave (PL)', 'pill-pl'],
+            LWP: ['Unpaid (LWP)', 'pill-lwp'],
+            HOLIDAY: ['Public Holiday', 'pill-neutral'],
+            UNCLASSIFIED: ['Unlabelled Excel Leave', 'pill-warn']
+          };
+          const [catLabel, catCls] = catMap[l.category] || [l.category, 'pill-neutral'];
+
+          let actionHtml = '';
+          if (l.source === 'ADMIN_MANUAL') {
+            actionHtml = `<button class="btn btn-sm btn-danger" onclick="deleteManualLeave('${l.empId}', '${l.date}')">Remove</button>`;
+          } else {
+            actionHtml = `
+              <select style="padding:3.5px 8px; font-size:11.5px;" onchange="classifyExcelLeave('${l.empId}', '${l.date}', this.value)">
+                <option value="">Set type...</option>
+                <option value="CL">Casual (CL)</option>
+                <option value="SL">Sick (SL)</option>
+                <option value="PL">Paid (PL)</option>
+                <option value="LWP">Unpaid (LWP)</option>
+                <option value="HOLIDAY">Holiday</option>
+              </select>
+            `;
+          }
+
+          return `
+            <tr>
+              <td class="num"><strong>${l.date}</strong></td>
+              <td>${escapeHtml(l.empName)}</td>
+              <td><span class="pill pill-neutral">${l.source === 'ADMIN_MANUAL' ? 'Admin Added' : 'From Excel'}</span></td>
+              <td><span class="pill ${catCls}">${catLabel}</span></td>
+              <td class="num">${l.units}</td>
+              <td>${escapeHtml(l.reason || '-')}</td>
+              <td>${actionHtml}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderStaffDirectory() {
+      const grid = document.getElementById('emp-cards-grid');
+      const records = Object.values(crmRecords);
+      if (records.length === 0) {
+        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><h4>No Staff Added Yet</h4><p>Drag &amp; drop employee Excel sheets above, or click <strong>Add Staff</strong> to create a profile first.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = records.map(r => {
+        const m = computeEmployeeMetrics(r, 'ALL');
+        const initials = r.employee.name.split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+
+        return `
+          <div class="emp-card">
+            <div class="emp-top">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <div class="emp-avatar">${escapeHtml(initials)}</div>
+                <div>
+                  <div style="font-weight:700; font-size:15px; color:var(--text-primary); letter-spacing:-0.01em;">${escapeHtml(r.employee.name)}</div>
+                  <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(m.cfg.designation)} &bull; ${escapeHtml(r.employee.phone || 'No phone')}</div>
+                </div>
+              </div>
+              <button class="btn btn-sm" onclick="openEditHRModal('${r.employee.id}')">Quotas &amp; Salary</button>
+            </div>
+
+            <div class="emp-metrics num">
+              <div><span>Workdays</span><strong>${m.presentCount}</strong></div>
+              <div><span>Net Hrs</span><strong>${m.netHours.toFixed(1)}</strong></div>
+              <div><span>Left CL/SL/PL</span><strong>${m.clRem}/${m.slRem}/${m.plRem}</strong></div>
+              <div><span>Shift</span><strong>${escapeHtml(m.cfg.shiftStart)}</strong></div>
+            </div>
+
+            <div style="font-size:11.5px; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:4px; border-top:1px solid var(--border-subtle);">
+              <span title="${escapeHtml(r.employee.sourceFile)}">
+                ${escapeHtml(r.employee.sourceFile.slice(0, 28))}${r.employee.sourceFile.length > 28 ? '...' : ''}
+              </span>
+              <button class="btn btn-sm btn-primary" onclick="openEmployeeProfile('${r.employee.id}')">View Attendance</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEmployeeProfile(empId) {
+      selectedProfileEmpId = empId;
+      switchView('staff');
+      document.getElementById('page-title').textContent = 'Employee Profile';
+      document.getElementById('staff-directory-panel').style.display = 'none';
+      document.getElementById('staff-profile-panel').style.display = 'block';
+      document.getElementById('profile-edit-hr-btn').onclick = () => openEditHRModal(empId);
+      renderEmployeeProfile(empId);
+    }
+
+    function closeEmployeeProfile() {
+      selectedProfileEmpId = null;
+      document.getElementById('staff-profile-panel').style.display = 'none';
+      document.getElementById('staff-directory-panel').style.display = 'block';
+      document.getElementById('page-title').textContent = 'Staff Directory';
+    }
+
+    function renderEmployeeProfile(empId) {
+      const rec = crmRecords[empId];
+      if (!rec) return;
+      const m = computeEmployeeMetrics(rec, 'ALL');
+      const stFilter = document.getElementById('profile-status-filter').value;
+      const manualMap = {};
+      (rec.manualLeaves || []).forEach(ml => { manualMap[ml.date] = ml; });
+
+      document.getElementById('profile-att-title').textContent = `${rec.employee.name} — Daily Attendance & Leave Log`;
+      document.getElementById('profile-header-meta').innerHTML =
+        `Role: <strong>${escapeHtml(m.cfg.designation)}</strong> &bull; Shift: <strong>${escapeHtml(m.cfg.shiftStart)}–${escapeHtml(m.cfg.shiftEnd)}</strong> &bull; Phone: <strong>${escapeHtml(rec.employee.phone || '-')}</strong>`;
+
+      document.getElementById('profile-kpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Casual Leave (CL)</span></div>
+          <div class="kpi-value num">${m.clRem} <span style="font-size:14px; font-weight:500; color:var(--text-muted);">/ ${m.cfg.clQuota} left</span></div>
+          <div class="kpi-sub">${m.clUsed} day(s) used</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Sick Leave (SL)</span></div>
+          <div class="kpi-value num">${m.slRem} <span style="font-size:14px; font-weight:500; color:var(--text-muted);">/ ${m.cfg.slQuota} left</span></div>
+          <div class="kpi-sub">${m.slUsed} day(s) used</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Paid Leave (PL)</span></div>
+          <div class="kpi-value num">${m.plRem} <span style="font-size:14px; font-weight:500; color:var(--text-muted);">/ ${m.cfg.plQuota} left</span></div>
+          <div class="kpi-sub">${m.plUsed} day(s) used</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Total Verified Hours</span></div>
+          <div class="kpi-value num">${m.netHours.toFixed(2)}</div>
+          <div class="kpi-sub">${m.presentCount} present days &bull; ${m.lwpUsed} Unpaid</div>
+        </div>
+      `;
+
+      const rows = (rec.attendance || []).map(a => {
+        const ov = manualMap[a.date];
+        return {
+          ...a,
+          effStatus: ov ? 'LEAVE' : a.status,
+          effRemark: ov ? `[${ov.category} - ${ov.units}d] ${ov.reason}` : a.remark
+        };
+      }).filter(a => stFilter === 'ALL' || a.effStatus === stFilter);
+
+      const tbody = document.getElementById('profile-att-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No attendance rows added yet for this staff member.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(a => {
+        const pillCls = a.effStatus === 'PRESENT' ? 'pill-present' : (a.effStatus === 'LEAVE' ? 'pill-leave' : 'pill-neutral');
+        return `
+          <tr>
+            <td class="num"><strong>${a.date}</strong></td>
+            <td><span class="pill ${pillCls}">${a.effStatus}</span></td>
+            <td class="num">${escapeHtml(a.start)}</td>
+            <td class="num">${escapeHtml(a.end)}</td>
+            <td class="num">${a.break_mins}</td>
+            <td class="num"><strong>${a.computed_hrs.toFixed(2)}</strong></td>
+            <td class="num">${a.sheet_hrs.toFixed(2)}</td>
+            <td>${escapeHtml(a.effRemark || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTasks() {
+      const { tasks } = getFilteredDataset();
+      const q = document.getElementById('task-search').value.trim().toLowerCase();
+      const secFilter = document.getElementById('task-section-filter').value;
+      const stFilter = document.getElementById('task-status-filter').value;
+      const dtFilter = document.getElementById('task-date-filter').value;
+
+      const filtered = tasks.filter(t => {
+        if (t.section === 'ADS_AUDIT') return false;
+        if (secFilter !== 'ALL' && t.section !== secFilter) return false;
+        if (stFilter !== 'ALL' && t.status !== stFilter) return false;
+        if (dtFilter && t.date !== dtFilter) return false;
+        if (q && !t.task.toLowerCase().includes(q) && !(t.comment || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const total = filtered.length;
+      const maxPage = Math.max(1, Math.ceil(total / TASK_PAGE_SIZE));
+      if (taskPage > maxPage) taskPage = maxPage;
+      const startIdx = (taskPage - 1) * TASK_PAGE_SIZE;
+      const slice = filtered.slice(startIdx, startIdx + TASK_PAGE_SIZE);
+
+      const tbody = document.getElementById('tasks-tbody');
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No daily tasks match the current filters.</td></tr>`;
+      } else {
+        tbody.innerHTML = slice.map(t => {
+          const stCls = t.status === 'DONE' ? 'pill-done'
+            : (t.status === 'NOT DONE' ? 'pill-notdone'
+            : (t.status === 'DELAYED' || t.status === 'WORKING ON' || t.status === 'LEAVE' ? 'pill-warn' : 'pill-neutral'));
+          return `
+            <tr>
+              <td class="num">${t.date}</td>
+              <td>${escapeHtml(t.empName)}</td>
+              <td><span class="pill pill-neutral">${t.section === 'CORE_DAILY' ? 'Daily Checklist' : 'Day-Specific'}</span></td>
+              <td><strong>${escapeHtml(t.task)}</strong></td>
+              <td class="num">${t.sla_mins ? t.sla_mins + 'm' : '-'}</td>
+              <td><span class="pill ${stCls}">${escapeHtml(t.status)}</span></td>
+              <td>${escapeHtml(t.comment || '-')}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('tasks-page-info').textContent = total
+        ? `Showing ${(startIdx + 1).toLocaleString()}–${Math.min(startIdx + TASK_PAGE_SIZE, total).toLocaleString()} of ${total.toLocaleString()} entries`
+        : 'Showing 0 entries';
+      document.getElementById('tasks-prev-btn').disabled = taskPage <= 1;
+      document.getElementById('tasks-next-btn').disabled = taskPage >= maxPage;
+    }
+
+    function renderAds() {
+      const { tasks } = getFilteredDataset();
+      const q = document.getElementById('ads-search').value.trim().toLowerCase();
+      const adsRows = tasks.filter(t => t.section === 'ADS_AUDIT');
+
+      const map = {};
+      adsRows.forEach(t => {
+        const key = t.task.toUpperCase();
+        if (q && !key.toLowerCase().includes(q)) return;
+        if (!map[key]) {
+          map[key] = { sku: t.task, total: 0, done: 0, none: 0, issues: 0, lastDate: '', lastBy: '' };
+        }
+        const m = map[key];
+        m.total++;
+        if (t.status === 'DONE') m.done++;
+        else if (t.status === 'NOT DONE' || t.status === 'DELAYED') m.issues++;
+        else m.none++;
+
+        if (t.date >= m.lastDate) {
+          m.lastDate = t.date;
+          m.lastBy = t.empName;
+        }
+      });
+
+      const list = Object.values(map).sort((a, b) => b.total - a.total);
+      const tbody = document.getElementById('ads-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No product ads entries found for the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(m => {
+        const cov = m.total ? Math.round((m.done / m.total) * 100) : 0;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(m.sku)}</strong></td>
+            <td class="num">${m.total}</td>
+            <td class="num"><span class="pill pill-done">${m.done}</span></td>
+            <td class="num"><span class="pill pill-neutral">${m.none}</span></td>
+            <td class="num">${m.issues ? `<span class="pill pill-notdone">${m.issues}</span>` : '0'}</td>
+            <td class="num">
+              <div class="prog-track"><div class="prog-fill" style="width:${cov}%"></div></div>
+              ${cov}%
+            </td>
+            <td class="num">${m.lastDate || '-'}</td>
+            <td>${escapeHtml(m.lastBy || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 7. CSV & BACKUP FILE EXPORTS
+    // ==========================================
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function toCSV(headers, rows) {
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      return [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+    }
+
+    function exportCSV(kind) {
+      const { records, attendance, tasks, audits } = getFilteredDataset();
+      const monthFilter = document.getElementById('global-month-filter').value;
+
+      if (kind === 'payroll') {
+        if (!records.length) return showToast('No staff records to export.', true);
+        const csv = toCSV(
+          ['Employee', 'Role', 'Phone', 'Present Days', 'Verified Net Hours', 'CL Total', 'CL Used', 'CL Left', 'SL Total', 'SL Used', 'SL Left', 'PL Total', 'PL Used', 'PL Left', 'Unlabelled Leaves', 'Unpaid Days', 'Holidays', 'Salary Type', 'Rate (INR)', 'Estimated Salary (INR)'],
+          records.map(r => {
+            const m = computeEmployeeMetrics(r, monthFilter);
+            return [
+              r.employee.name, m.cfg.designation, r.employee.phone,
+              m.presentCount, m.netHours.toFixed(2),
+              m.cfg.clQuota, m.clUsed, m.clRem,
+              m.cfg.slQuota, m.slUsed, m.slRem,
+              m.cfg.plQuota, m.plUsed, m.plRem,
+              m.unclassUsed, m.lwpUsed, m.holUsed,
+              m.cfg.payType, m.cfg.payRate, m.estPay.toFixed(2)
+            ];
+          })
+        );
+        downloadBlob(csv, 'WorkCRM_Leave_and_Salary_Report_2026.csv', 'text/csv;charset=utf-8;');
+      } else if (kind === 'attendance') {
+        if (!attendance.length) return showToast('No attendance records to export.', true);
+        const csv = toCSV(
+          ['Employee', 'Date', 'Month', 'Status', 'In Time', 'Out Time', 'Break (mins)', 'Verified Net Hours', 'Sheet Hours', 'Remarks'],
+          attendance.map(a => [a.empName, a.date, a.ym, a.status, a.start, a.end, a.break_mins, a.computed_hrs, a.sheet_hrs, a.remark])
+        );
+        downloadBlob(csv, 'WorkCRM_Attendance_Report_2026.csv', 'text/csv;charset=utf-8;');
+      } else if (kind === 'tasks') {
+        const opTasks = tasks.filter(t => t.section !== 'ADS_AUDIT');
+        if (!opTasks.length) return showToast('No task records to export.', true);
+        const csv = toCSV(
+          ['Employee', 'Date', 'Month', 'Tab', 'Category', 'Task', 'Target Time (mins)', 'Status', 'Comments'],
+          opTasks.map(t => [t.empName, t.date, t.ym, t.sheet, t.section, t.task, t.sla_mins ?? '', t.status, t.comment])
+        );
+        downloadBlob(csv, 'WorkCRM_Daily_Work_Report_2026.csv', 'text/csv;charset=utf-8;');
+      } else if (kind === 'ads') {
+        const ads = tasks.filter(t => t.section === 'ADS_AUDIT');
+        if (!ads.length) return showToast('No product ads records to export.', true);
+        const csv = toCSV(
+          ['Employee', 'Date', 'Month', 'Tab', 'Product / Campaign', 'Status', 'Comments'],
+          ads.map(t => [t.empName, t.date, t.ym, t.sheet, t.task, t.status, t.comment])
+        );
+        downloadBlob(csv, 'WorkCRM_Product_Ads_Report_2026.csv', 'text/csv;charset=utf-8;');
+      } else if (kind === 'audits') {
+        if (!audits.length) return showToast('No alerts found.', true);
+        const csv = toCSV(
+          ['Priority', 'Employee', 'Date / Month', 'Issue Type', 'Details'],
+          audits.map(a => [a.severity, a.employee, a.date, a.type, a.detail])
+        );
+        downloadBlob(csv, 'WorkCRM_Sheet_Alerts_2026.csv', 'text/csv;charset=utf-8;');
+      }
+    }
+
+    function exportBackupFile() {
+      const list = Object.values(crmRecords);
+      if (!list.length) return showToast('No data to back up yet.', true);
+      const snapshot = {
+        app: 'Work CRM',
+        savedAt: new Date().toISOString(),
+        records: list
+      };
+      downloadBlob(JSON.stringify(snapshot, null, 2), `WorkCRM_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize
+    (async function init() {
+      await loadAllRecords();
+      refreshUI();
+    })();
+  </script>
+</body>
+</html>
